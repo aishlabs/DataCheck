@@ -1,7 +1,7 @@
 import csv 
 
-# print("Welcome to DataCheck!")
-# print("Dataset Quality Inspector")
+# # print("Welcome to DataCheck!")
+# # print("Dataset Quality Inspector")
 
 def read_csv(file_path):
     with open(file_path, "r", newline="", encoding="utf-8") as file:
@@ -12,9 +12,6 @@ def read_csv(file_path):
             rows.append(row)
     return headers, rows
 
-headers, rows = read_csv("sample_data/students.csv")
-print("Columns:", headers)
-print("Total records:", len(rows))   
 
 def count_missing(headers, rows):
     missing = {}
@@ -27,6 +24,19 @@ def count_missing(headers, rows):
                 missing[column_name] += 1
     return missing
 
-result = count_missing(headers , rows)
-print("Missing values:", result)
 
+def get_shape(headers, rows):
+    row_count = len(rows)
+    column_count = len(headers)
+    return row_count, column_count
+
+
+headers, rows = read_csv("sample_data/students.csv")
+print("Column names:", headers)
+
+row_count, column_count = get_shape(headers, rows)
+print("Rows:", row_count)
+print("Columns:", column_count)
+
+result = count_missing(headers, rows)
+print("Missing values:", result)
