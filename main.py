@@ -30,6 +30,16 @@ def get_shape(headers, rows):
     column_count = len(headers)
     return row_count, column_count
 
+def find_duplicates(rows):
+    seen = []
+    duplicates = []
+    for row in rows:
+        if row in seen:
+            duplicates.append(row)
+        else:
+            seen.append(row)
+    return duplicates
+
 
 headers, rows = read_csv("sample_data/students.csv")
 print("Column names:", headers)
@@ -40,3 +50,6 @@ print("Columns:", column_count)
 
 result = count_missing(headers, rows)
 print("Missing values:", result)
+
+duplicates = find_duplicates(rows)
+print("Duplicate rows:", duplicates)
