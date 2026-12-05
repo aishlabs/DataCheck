@@ -35,6 +35,27 @@ def clean_row(row):
     return cleaned
 
 
+def is_whole_number(text):
+    try:
+        int(text)
+        return True
+    except ValueError:
+        return False
+
+
+def find_invalid_ages(headers, rows):
+    age_position = headers.index("age")
+    problems = []
+    for row in rows:
+        age = row[age_position].strip()
+        if age != "":
+            if not is_whole_number(age):
+                problems.append([row[0], age, "not a number"])
+            elif int(age) < 0 or int(age) > 120:
+                problems.append([row[0], age, "out of range"])
+    return problems
+
+
 def find_duplicates(rows):
     seen = []
     duplicates = []
@@ -60,3 +81,5 @@ print("Missing values:", result)
 duplicates = find_duplicates(rows)
 print("Duplicate rows:", duplicates)
 
+problems = find_invalid_ages(headers, rows)
+print("Invalid ages:", problems)
