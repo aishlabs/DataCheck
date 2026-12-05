@@ -1,8 +1,5 @@
 import csv 
 
-# # print("Welcome to DataCheck!")
-# # print("Dataset Quality Inspector")
-
 def read_csv(file_path):
     with open(file_path, "r", newline="", encoding="utf-8") as file:
         reader = csv.reader(file)
@@ -30,14 +27,23 @@ def get_shape(headers, rows):
     column_count = len(headers)
     return row_count, column_count
 
+
+def clean_row(row):
+    cleaned = []
+    for value in row:
+        cleaned.append(value.strip().lower())
+    return cleaned
+
+
 def find_duplicates(rows):
     seen = []
     duplicates = []
     for row in rows:
-        if row in seen:
+        cleaned = clean_row(row)
+        if cleaned in seen:
             duplicates.append(row)
         else:
-            seen.append(row)
+            seen.append(cleaned)
     return duplicates
 
 
@@ -53,3 +59,4 @@ print("Missing values:", result)
 
 duplicates = find_duplicates(rows)
 print("Duplicate rows:", duplicates)
+
