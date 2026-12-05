@@ -16,7 +16,7 @@ def count_missing(headers, rows):
         missing[column] = 0
     for row in rows:
         for i in range(len(headers)):
-            if row[i] == "":
+            if row[i].strip() == "":
                 column_name = headers[i]
                 missing[column_name] += 1
     return missing
