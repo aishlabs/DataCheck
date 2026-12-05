@@ -56,6 +56,27 @@ def find_invalid_ages(headers, rows):
     return problems
 
 
+def group_spellings(headers, rows, column):
+    position = headers.index(column)
+    groups = {}
+    for row in rows:
+        original = row[position]
+        key = original.strip().lower()
+        if key not in groups:
+            groups[key] = []
+        if original not in groups[key]:
+            groups[key].append(original)
+    return groups
+
+
+def find_inconsistent(groups):
+    inconsistent = {}
+    for key in groups:
+        if len(groups[key]) > 1:
+            inconsistent[key] = groups[key]
+    return inconsistent
+
+
 def find_duplicates(rows):
     seen = []
     duplicates = []
@@ -83,3 +104,7 @@ print("Duplicate rows:", duplicates)
 
 problems = find_invalid_ages(headers, rows)
 print("Invalid ages:", problems)
+
+spellings = group_spellings(headers, rows, "city")
+inconsistent = find_inconsistent(spellings)
+print("Inconsistent cities:", inconsistent)
