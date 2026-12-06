@@ -151,8 +151,14 @@ def find_duplicates(rows):
     return duplicates
 
 
-headers, rows = read_csv("sample_data/students.csv")
+file_path = "sample_data/students.csv"
+try:
+    headers, rows = read_csv(file_path)
+except FileNotFoundError:
+    print("File not found:", file_path)
+    exit()
 print("Column names:", headers)
+
 
 row_count, column_count = get_shape(headers, rows)
 print("Rows:", row_count)
@@ -181,8 +187,6 @@ for change in changes:
     print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
 
 fixed_rows = apply_fixes(headers, rows, "city", fixes)
-print(rows[6])
-print(fixed_rows[6])
 
 write_csv("output/students_cleaned.csv", headers, fixed_rows)
 print("Cleaned file saved to output/students_cleaned.csv")
