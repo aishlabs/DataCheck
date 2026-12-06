@@ -115,6 +115,25 @@ def preview_changes(headers, rows, column, fixes):
     return changes
 
 
+def apply_fixes(headers, rows, column, fixes):
+    position = headers.index(column)
+    fixed_rows = []
+    for row in rows:
+        new_row = row.copy()
+        key = new_row[position].strip().lower()
+        if key in fixes:
+            new_row[position] = fixes[key]
+        fixed_rows.append(new_row)
+    return fixed_rows
+
+
+def write_csv(file_path, headers, rows):
+    with open(file_path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(headers)
+        writer.writerows(rows)
+
+
 def find_duplicates(rows):
     seen = []
     duplicates = []
@@ -155,3 +174,10 @@ changes = preview_changes(headers, rows, "city", fixes)
 print("Preview of changes:")
 for change in changes:
     print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
+
+fixed_rows = apply_fixes(headers, rows, "city", fixes)
+print(rows[6])
+print(fixed_rows[6])
+
+write_csv("output/students_cleaned.csv", headers, fixed_rows)
+print("Cleaned file saved to output/students_cleaned.csv")

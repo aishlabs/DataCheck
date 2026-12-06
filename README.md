@@ -1,6 +1,6 @@
 # DataCheck
 
-A Python tool that inspects CSV files to find data-quality problems, such as missing values, duplicate rows, invalid ages and inconsistent spellings, and previews suggested fixes without changing the original file.
+A Python tool that inspects CSV files to find data-quality problems, such as missing values, duplicate rows, invalid ages and inconsistent spellings. It previews suggested fixes and saves a cleaned copy to a new file without changing the original.
 
 **Status:** work in progress
 
