@@ -150,8 +150,9 @@ def find_duplicates(rows):
             seen.append(cleaned)
     return duplicates
 
-
-file_path = "sample_data/students.csv"
+file_path = input("Enter the CSV file path (press Enter for sample_data/students.csv): ").strip()
+if file_path == "":
+    file_path = "sample_data/students.csv"
 try:
     headers, rows = read_csv(file_path)
 except FileNotFoundError:
