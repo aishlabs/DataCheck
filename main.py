@@ -150,44 +150,50 @@ def find_duplicates(rows):
             seen.append(cleaned)
     return duplicates
 
-file_path = input("Enter the CSV file path (press Enter for sample_data/students.csv): ").strip()
-if file_path == "":
-    file_path = "sample_data/students.csv"
-try:
-    headers, rows = read_csv(file_path)
-except FileNotFoundError:
-    print("File not found:", file_path)
-    exit()
-print("Column names:", headers)
+
+def main():
+    file_path = input("Enter the CSV file path (press Enter for sample_data/students.csv): ").strip()
+    if file_path == "":
+        file_path = "sample_data/students.csv"
+    try:
+        headers, rows = read_csv(file_path)
+    except FileNotFoundError:
+        print("File not found:", file_path)
+        exit()
+    print("Column names:", headers)
 
 
-row_count, column_count = get_shape(headers, rows)
-print("Rows:", row_count)
-print("Columns:", column_count)
+    row_count, column_count = get_shape(headers, rows)
+    print("Rows:", row_count)
+    print("Columns:", column_count)
 
-result = count_missing(headers, rows)
-print("Missing values:", result)
+    result = count_missing(headers, rows)
+    print("Missing values:", result)
 
-duplicates = find_duplicates(rows)
-print("Duplicate rows:", duplicates)
+    duplicates = find_duplicates(rows)
+    print("Duplicate rows:", duplicates)
 
-problems = find_invalid_ages(headers, rows)
-print("Invalid ages:", problems)
+    problems = find_invalid_ages(headers, rows)
+    print("Invalid ages:", problems)
 
-spellings = group_spellings(headers, rows, "city")
-inconsistent = find_inconsistent(spellings)
-print("Inconsistent cities:", inconsistent)
+    spellings = group_spellings(headers, rows, "city")
+    inconsistent = find_inconsistent(spellings)
+    print("Inconsistent cities:", inconsistent)
 
-counts = count_values(headers, rows, "city")
-fixes = suggest_fixes(inconsistent, counts)
-print("Suggested fixes:", fixes)
+    counts = count_values(headers, rows, "city")
+    fixes = suggest_fixes(inconsistent, counts)
+    print("Suggested fixes:", fixes)
 
-changes = preview_changes(headers, rows, "city", fixes)
-print("Preview of changes:")
-for change in changes:
-    print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
+    changes = preview_changes(headers, rows, "city", fixes)
+    print("Preview of changes:")
+    for change in changes:
+        print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
 
-fixed_rows = apply_fixes(headers, rows, "city", fixes)
+    fixed_rows = apply_fixes(headers, rows, "city", fixes)
 
-write_csv("output/students_cleaned.csv", headers, fixed_rows)
-print("Cleaned file saved to output/students_cleaned.csv")
+    write_csv("output/students_cleaned.csv", headers, fixed_rows)
+    print("Cleaned file saved to output/students_cleaned.csv")
+
+
+if __name__ == "__main__":
+    main()

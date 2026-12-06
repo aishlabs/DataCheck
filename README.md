@@ -10,3 +10,7 @@ A Python tool that inspects CSV files to find data-quality problems, such as mis
 2. Open a terminal in the project folder.
 3. Run: `python main.py`
 4. Type the path of your CSV file, or press Enter to use the sample file.
+
+## How to run the tests
+
+In the project folder, run `python test_datacheck.py`

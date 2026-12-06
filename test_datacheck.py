@@ -1,0 +1,39 @@
+from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages
+
+assert is_whole_number("22") == True
+assert is_whole_number("-5") == True
+assert is_whole_number("abc") == False
+assert is_whole_number("") == False
+
+rows = [
+    ["Asha", "21", "Mumbai"],
+    ["Riya", "22", "Pune"],
+    ["asha ", "21", "MUMBAI"],
+]
+result = find_duplicates(rows)
+assert len(result) == 1
+assert result[0][0] == "asha "
+
+assert find_duplicates([["Asha", "21"], ["Riya", "22"]]) == []
+
+headers = ["name", "age", "city"]
+rows = [
+    ["Asha", "21", "Mumbai"],
+    ["Riya", "", "Panvel"],
+    ["Zoya", " ", "Delhi"],
+]
+assert count_missing(headers, rows) == {"name": 0, "age": 2, "city": 0}
+
+headers = ["name", "age", "city"]
+rows = [
+    ["Asha", "21", "Mumbai"],
+    ["Dev", "-5", "Pune"],
+    ["Meera", "abc", "Thane"],
+    ["Riya", "", "Panvel"],
+]
+result = find_invalid_ages(headers, rows)
+assert len(result) == 2
+assert result[0] == ["Dev", "-5", "out of range"]
+assert result[1] == ["Meera", "abc", "not a number"]
+
+print("All tests passed")
