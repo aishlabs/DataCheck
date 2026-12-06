@@ -1,4 +1,5 @@
 import csv 
+import os
 
 def read_csv(file_path):
     with open(file_path, "r", newline="", encoding="utf-8") as file:
@@ -128,6 +129,10 @@ def apply_fixes(headers, rows, column, fixes):
 
 
 def write_csv(file_path, headers, rows):
+    folder = os.path.dirname(file_path)
+    if folder != "":
+        os.makedirs(folder, exist_ok=True)
+
     with open(file_path, "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(headers)
