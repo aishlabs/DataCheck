@@ -77,6 +77,44 @@ def find_inconsistent(groups):
     return inconsistent
 
 
+def count_values(headers, rows, column):
+    position = headers.index(column)
+    counts = {}
+    for row in rows:
+        value = row[position]
+        if value in counts:
+            counts[value] += 1
+        else:
+            counts[value] = 1
+    return counts
+
+
+def suggest_fixes(inconsistent, counts):
+    fixes = {}
+    for key in inconsistent:
+        best = None
+        best_count = 0
+        for spelling in inconsistent[key]:
+            if counts[spelling] > best_count:
+                best = spelling
+                best_count = counts[spelling]
+        fixes[key] = best
+    return fixes
+
+
+def preview_changes(headers, rows, column, fixes):
+    position = headers.index(column)
+    changes = []
+    line_number = 2
+    for row in rows:
+        value = row[position]
+        key = value.strip().lower()
+        if key in fixes and value != fixes[key]:
+            changes.append([line_number, value, fixes[key]])
+        line_number += 1
+    return changes
+
+
 def find_duplicates(rows):
     seen = []
     duplicates = []
@@ -108,3 +146,12 @@ print("Invalid ages:", problems)
 spellings = group_spellings(headers, rows, "city")
 inconsistent = find_inconsistent(spellings)
 print("Inconsistent cities:", inconsistent)
+
+counts = count_values(headers, rows, "city")
+fixes = suggest_fixes(inconsistent, counts)
+print("Suggested fixes:", fixes)
+
+changes = preview_changes(headers, rows, "city", fixes)
+print("Preview of changes:")
+for change in changes:
+    print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
