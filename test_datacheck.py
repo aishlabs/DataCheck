@@ -1,4 +1,4 @@
-from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages
+from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes
 
 assert is_whole_number("22") == True
 assert is_whole_number("-5") == True
@@ -35,5 +35,22 @@ result = find_invalid_ages(headers, rows)
 assert len(result) == 2
 assert result[0] == ["Dev", "-5", "out of range"]
 assert result[1] == ["Meera", "abc", "not a number"]
+
+headers = ["name", "city"]
+rows = [
+    ["Asha", "Mumbai"],
+    ["Neha", "MUMBAI"],
+    ["Arjun", "Pune"],
+]
+groups = group_spellings(headers, rows, "city")
+assert groups == {"mumbai": ["Mumbai", "MUMBAI"], "pune": ["Pune"]}
+
+inconsistent = {"mumbai": ["Mumbai", "MUMBAI"]}
+
+counts = {"Mumbai": 3, "MUMBAI": 1}
+assert suggest_fixes(inconsistent, counts) == {"mumbai": "Mumbai"}
+
+counts = {"Mumbai": 1, "MUMBAI": 4}
+assert suggest_fixes(inconsistent, counts) == {"mumbai": "MUMBAI"}
 
 print("All tests passed")
