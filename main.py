@@ -152,6 +152,68 @@ def find_duplicates(rows):
     return duplicates
 
 
+def quality_score(headers, rows):
+    row_count, column_count = get_shape(headers, rows)
+    total_cells = row_count * column_count
+    if total_cells == 0:
+        return 100.0
+    missing = count_missing(headers, rows)
+    missing_cells = sum(missing.values())
+    return round(100 * (total_cells - missing_cells) / total_cells, 1)
+
+
+def build_report(file_path, headers, rows, column):
+    fixes = get_fixes(headers, rows, column)
+    fixed_rows = apply_fixes(headers, rows, column, fixes)
+    changes = preview_changes(headers, rows, column, fixes)
+
+    before = find_inconsistent(group_spellings(headers, rows, column))
+    after = find_inconsistent(group_spellings(headers, fixed_rows, column))
+
+    row_count, column_count = get_shape(headers, rows)
+    missing_cells = sum(count_missing(headers, rows).values())
+
+    lines = []
+    lines.append("DataCheck quality report")
+    lines.append("File: " + file_path)
+    lines.append("Column checked: " + column)
+    lines.append("")
+    lines.append(f"Rows: {row_count}")
+    lines.append(f"Columns: {column_count}")
+    lines.append(f"Missing cells: {missing_cells}")
+    lines.append(f"Duplicate rows: {len(find_duplicates(rows))}")
+    if "age" in headers:
+        lines.append(f"Invalid ages: {len(find_invalid_ages(headers, rows))}")
+    lines.append("")
+    lines.append("Before and after cleaning")
+    lines.append(f"Inconsistent values in '{column}': {len(before)} before, {len(after)} after")
+    lines.append(f"Cells changed: {len(changes)}")
+    lines.append(f"Quality score: {quality_score(headers, rows)} %")
+    return lines
+
+
+def make_report_path(file_path):
+    file_name = os.path.basename(file_path)
+    name_only = os.path.splitext(file_name)[0]
+    return "output/" + name_only + "_report.txt"
+
+
+def write_report(report_path, lines):
+    folder = os.path.dirname(report_path)
+    if folder != "":
+        os.makedirs(folder, exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines))
+        file.write("\n")
+
+
+def save_report(headers, rows, column, file_path):
+    lines = build_report(file_path, headers, rows, column)
+    report_path = make_report_path(file_path)
+    write_report(report_path, lines)
+    print("Report saved to", report_path)
+
+
 def show_report(headers, rows, column):
     print("Column names:", headers)
 
@@ -174,6 +236,7 @@ def show_report(headers, rows, column):
     spellings = group_spellings(headers, rows, column)
     inconsistent = find_inconsistent(spellings)
     print(f"Inconsistent values in '{column}':", inconsistent)
+    print("Quality score:", quality_score(headers, rows), "%")
 
 
 def get_fixes(headers, rows, column):
@@ -213,7 +276,8 @@ def show_menu():
     print("1. Show report")
     print("2. Preview suggested fixes")
     print("3. Save cleaned copy")
-    print("4. Quit")
+    print("4. Save quality report")
+    print("5. Quit")
 
 
 def choose_column(headers):
@@ -243,7 +307,7 @@ def main():
 
     while True:
         show_menu()
-        choice = input("Choose an option (1-4): ").strip()
+        choice = input("Choose an option (1-5): ").strip()
         if choice == "1":
             show_report(headers, rows, column)
         elif choice == "2":
@@ -251,11 +315,13 @@ def main():
         elif choice == "3":
             save_cleaned_copy(headers, rows, column, file_path)
         elif choice == "4":
+            save_report(headers, rows, column, file_path)
+        elif choice == "5":
             print("Goodbye")
             break
         else:
-            print("Invalid choice, please type 1, 2, 3 or 4")
-
+            print("Invalid choice, please type 1, 2, 3, 4 or 5")
+            
 
 if __name__ == "__main__":
     main()

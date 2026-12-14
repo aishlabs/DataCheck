@@ -1,4 +1,4 @@
-from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes, make_output_path
+from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes, make_output_path, quality_score, build_report, make_report_path
 
 assert is_whole_number("22") == True
 assert is_whole_number("-5") == True
@@ -64,5 +64,21 @@ assert get_fixes(headers, rows, "city") == {"mumbai": "Mumbai"}
 
 assert make_output_path("sample_data/products.csv") == "output/products_cleaned.csv"
 assert make_output_path("students.csv") == "output/students_cleaned.csv"
+
+assert quality_score(["a", "b"], [["1", ""], ["2", "3"]]) == 75.0
+assert quality_score(["a", "b"], []) == 100.0
+
+headers = ["name", "city"]
+rows = [
+    ["Asha", "Mumbai"],
+    ["Neha", "Mumbai"],
+    ["Arjun", "MUMBAI"],
+]
+lines = build_report("test.csv", headers, rows, "city")
+assert "Rows: 3" in lines
+assert "Cells changed: 1" in lines
+assert "Inconsistent values in 'city': 1 before, 0 after" in lines
+
+assert make_report_path("sample_data/products.csv") == "output/products_report.txt"
 
 print("All tests passed")

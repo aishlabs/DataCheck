@@ -1,0 +1,13 @@
+DataCheck quality report
+File: sample_data/products.csv
+Column checked: category
+
+Rows: 5
+Columns: 3
+Missing cells: 1
+Duplicate rows: 1
+
+Before and after cleaning
+Inconsistent values in 'category': 1 before, 0 after
+Cells changed: 2
+Quality score: 93.3 %
