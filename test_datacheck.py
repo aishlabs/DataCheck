@@ -1,4 +1,4 @@
-from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes
+from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes, make_output_path
 
 assert is_whole_number("22") == True
 assert is_whole_number("-5") == True
@@ -59,6 +59,10 @@ rows = [
     ["Neha", "Mumbai"],
     ["Arjun", "MUMBAI"],
 ]
-assert get_fixes(headers, rows) == {"mumbai": "Mumbai"}
+
+assert get_fixes(headers, rows, "city") == {"mumbai": "Mumbai"}
+
+assert make_output_path("sample_data/products.csv") == "output/products_cleaned.csv"
+assert make_output_path("students.csv") == "output/students_cleaned.csv"
 
 print("All tests passed")

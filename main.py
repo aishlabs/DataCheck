@@ -152,7 +152,7 @@ def find_duplicates(rows):
     return duplicates
 
 
-def show_report(headers, rows):
+def show_report(headers, rows, column):
     print("Column names:", headers)
 
     row_count, column_count = get_shape(headers, rows)
@@ -165,36 +165,46 @@ def show_report(headers, rows):
     duplicates = find_duplicates(rows)
     print("Duplicate rows:", duplicates)
 
-    problems = find_invalid_ages(headers, rows)
-    print("Invalid ages:", problems)
+    if "age" in headers:
+        problems = find_invalid_ages(headers, rows)
+        print("Invalid ages:", problems)
+    else:
+        print("Invalid ages: skipped (no 'age' column)")
 
-    spellings = group_spellings(headers, rows, "city")
+    spellings = group_spellings(headers, rows, column)
     inconsistent = find_inconsistent(spellings)
-    print("Inconsistent cities:", inconsistent)
+    print(f"Inconsistent values in '{column}':", inconsistent)
 
 
-def get_fixes(headers, rows):
-    spellings = group_spellings(headers, rows, "city")
+def get_fixes(headers, rows, column):
+    spellings = group_spellings(headers, rows, column)
     inconsistent = find_inconsistent(spellings)
-    counts = count_values(headers, rows, "city")
+    counts = count_values(headers, rows, column)
     fixes = suggest_fixes(inconsistent, counts)
     return fixes
 
 
-def show_preview(headers, rows):
-    fixes = get_fixes(headers, rows)
+def show_preview(headers, rows, column):
+    fixes = get_fixes(headers, rows, column)
     print("Suggested fixes:", fixes)
-    changes = preview_changes(headers, rows, "city", fixes)
+    changes = preview_changes(headers, rows, column, fixes)
     print("Preview of changes:")
     for change in changes:
         print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
 
 
-def save_cleaned_copy(headers, rows):
-    fixes = get_fixes(headers, rows)
-    fixed_rows = apply_fixes(headers, rows, "city", fixes)
-    write_csv("output/students_cleaned.csv", headers, fixed_rows)
-    print("Cleaned file saved to output/students_cleaned.csv")
+def make_output_path(file_path):
+    file_name = os.path.basename(file_path)
+    name_only = os.path.splitext(file_name)[0]
+    return "output/" + name_only + "_cleaned.csv"
+
+
+def save_cleaned_copy(headers, rows, column, file_path):
+    fixes = get_fixes(headers, rows, column)
+    fixed_rows = apply_fixes(headers, rows, column, fixes)
+    output_path = make_output_path(file_path)
+    write_csv(output_path, headers, fixed_rows)
+    print("Cleaned file saved to", output_path)
 
 
 def show_menu():
@@ -204,6 +214,16 @@ def show_menu():
     print("2. Preview suggested fixes")
     print("3. Save cleaned copy")
     print("4. Quit")
+
+
+def choose_column(headers):
+    print("Columns:")
+    for i in range(len(headers)):
+        print(f"{i + 1}. {headers[i]}")
+    choice = input("Which column should be checked? Type its number: ").strip()
+    if is_whole_number(choice) and 1 <= int(choice) <= len(headers):
+        return headers[int(choice) - 1]
+    return None
 
 
 def main():
@@ -216,21 +236,26 @@ def main():
         print("File not found:", file_path)
         exit()
 
+    column = choose_column(headers)
+    while column is None:
+        print("Invalid choice, please try again")
+        column = choose_column(headers)
+
     while True:
         show_menu()
         choice = input("Choose an option (1-4): ").strip()
         if choice == "1":
-            show_report(headers, rows)
+            show_report(headers, rows, column)
         elif choice == "2":
-            show_preview(headers, rows)
+            show_preview(headers, rows, column)
         elif choice == "3":
-            save_cleaned_copy(headers, rows)
+            save_cleaned_copy(headers, rows, column, file_path)
         elif choice == "4":
             print("Goodbye")
             break
         else:
             print("Invalid choice, please type 1, 2, 3 or 4")
-            
+
 
 if __name__ == "__main__":
     main()
