@@ -1,4 +1,4 @@
-from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes
+from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes
 
 assert is_whole_number("22") == True
 assert is_whole_number("-5") == True
@@ -52,5 +52,13 @@ assert suggest_fixes(inconsistent, counts) == {"mumbai": "Mumbai"}
 
 counts = {"Mumbai": 1, "MUMBAI": 4}
 assert suggest_fixes(inconsistent, counts) == {"mumbai": "MUMBAI"}
+
+headers = ["name", "city"]
+rows = [
+    ["Asha", "Mumbai"],
+    ["Neha", "Mumbai"],
+    ["Arjun", "MUMBAI"],
+]
+assert get_fixes(headers, rows) == {"mumbai": "Mumbai"}
 
 print("All tests passed")

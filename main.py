@@ -1,5 +1,6 @@
-import csv 
+import csv
 import os
+
 
 def read_csv(file_path):
     with open(file_path, "r", newline="", encoding="utf-8") as file:
@@ -151,17 +152,8 @@ def find_duplicates(rows):
     return duplicates
 
 
-def main():
-    file_path = input("Enter the CSV file path (press Enter for sample_data/students.csv): ").strip()
-    if file_path == "":
-        file_path = "sample_data/students.csv"
-    try:
-        headers, rows = read_csv(file_path)
-    except FileNotFoundError:
-        print("File not found:", file_path)
-        exit()
+def show_report(headers, rows):
     print("Column names:", headers)
-
 
     row_count, column_count = get_shape(headers, rows)
     print("Rows:", row_count)
@@ -180,20 +172,65 @@ def main():
     inconsistent = find_inconsistent(spellings)
     print("Inconsistent cities:", inconsistent)
 
+
+def get_fixes(headers, rows):
+    spellings = group_spellings(headers, rows, "city")
+    inconsistent = find_inconsistent(spellings)
     counts = count_values(headers, rows, "city")
     fixes = suggest_fixes(inconsistent, counts)
-    print("Suggested fixes:", fixes)
+    return fixes
 
+
+def show_preview(headers, rows):
+    fixes = get_fixes(headers, rows)
+    print("Suggested fixes:", fixes)
     changes = preview_changes(headers, rows, "city", fixes)
     print("Preview of changes:")
     for change in changes:
         print(f"Line {change[0]}: '{change[1]}' -> '{change[2]}'")
 
-    fixed_rows = apply_fixes(headers, rows, "city", fixes)
 
+def save_cleaned_copy(headers, rows):
+    fixes = get_fixes(headers, rows)
+    fixed_rows = apply_fixes(headers, rows, "city", fixes)
     write_csv("output/students_cleaned.csv", headers, fixed_rows)
     print("Cleaned file saved to output/students_cleaned.csv")
 
+
+def show_menu():
+    print()
+    print("=== DataCheck ===")
+    print("1. Show report")
+    print("2. Preview suggested fixes")
+    print("3. Save cleaned copy")
+    print("4. Quit")
+
+
+def main():
+    file_path = input("Enter the CSV file path (press Enter for sample_data/students.csv): ").strip()
+    if file_path == "":
+        file_path = "sample_data/students.csv"
+    try:
+        headers, rows = read_csv(file_path)
+    except FileNotFoundError:
+        print("File not found:", file_path)
+        exit()
+
+    while True:
+        show_menu()
+        choice = input("Choose an option (1-4): ").strip()
+        if choice == "1":
+            show_report(headers, rows)
+        elif choice == "2":
+            show_preview(headers, rows)
+        elif choice == "3":
+            save_cleaned_copy(headers, rows)
+        elif choice == "4":
+            print("Goodbye")
+            break
+        else:
+            print("Invalid choice, please type 1, 2, 3 or 4")
+            
 
 if __name__ == "__main__":
     main()
