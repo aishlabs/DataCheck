@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 
 
@@ -31,3 +32,42 @@ def find_inconsistent_pd(df, column):
     values = df[column]
     spellings = values.groupby(values.str.lower()).nunique()
     return spellings[spellings > 1].to_dict()
+
+def quality_score_pd(df):
+    total_cells = df.shape[0] * df.shape[1]
+    if total_cells == 0:
+        return 100.0
+    missing_cells = int((df == "").sum().sum())
+    return round(100 * (total_cells - missing_cells) / total_cells, 1)
+
+def suggest_fixes_pd(df, column):
+    values = df[column]
+    counts = values.value_counts()
+    fixes = {}
+    for key in find_inconsistent_pd(df, column):
+        group = counts[counts.index.str.lower() == key]
+        fixes[key] = group.idxmax()
+    return fixes
+
+
+def apply_fixes_pd(df, column, fixes):
+    fixed = df.copy()
+    keys = fixed[column].str.lower()
+    fixed[column] = keys.map(fixes).fillna(fixed[column])
+    return fixed
+
+def preview_changes_pd(df, column, fixes):
+    fixed = apply_fixes_pd(df, column, fixes)
+    changed = df[column] != fixed[column]
+    changes = []
+    for index in df[changed].index:
+        changes.append([index + 2, df.loc[index, column], fixed.loc[index, column]])
+    return changes
+
+
+def save_cleaned_pd(df, column, fixes, output_path):
+    fixed = apply_fixes_pd(df, column, fixes)
+    folder = os.path.dirname(output_path)
+    if folder != "":
+        os.makedirs(folder, exist_ok=True)
+    fixed.to_csv(output_path, index=False, encoding="utf-8")
