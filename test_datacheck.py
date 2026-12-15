@@ -1,4 +1,4 @@
-from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes, make_output_path, quality_score, build_report, make_report_path
+from main import is_whole_number, find_duplicates, count_missing, find_invalid_ages, group_spellings, suggest_fixes, get_fixes, make_output_path, quality_score, build_report, make_report_path, get_shape, count_values, preview_changes, apply_fixes 
 
 assert is_whole_number("22") == True
 assert is_whole_number("-5") == True
@@ -80,5 +80,28 @@ assert "Cells changed: 1" in lines
 assert "Inconsistent values in 'city': 1 before, 0 after" in lines
 
 assert make_report_path("sample_data/products.csv") == "output/products_report.txt"
+
+headers = ["name", "city"]
+rows = [
+    ["Asha", "Mumbai"],
+    ["Neha", "Mumbai"],
+    ["Arjun", "Pune"],
+]
+assert get_shape(headers, rows) == (3, 2)
+assert count_values(headers, rows, "city") == {"Mumbai": 2, "Pune": 1}
+
+headers = ["name", "city"]
+rows = [
+    ["Asha", "Mumbai"],
+    ["Neha", "MUMBAI"],
+    ["Arjun", "Pune"],
+]
+fixes = {"mumbai": "Mumbai"}
+
+assert preview_changes(headers, rows, "city", fixes) == [[3, "MUMBAI", "Mumbai"]]
+
+fixed = apply_fixes(headers, rows, "city", fixes)
+assert fixed[1] == ["Neha", "Mumbai"]
+assert rows[1] == ["Neha", "MUMBAI"]
 
 print("All tests passed")
