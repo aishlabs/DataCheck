@@ -17,3 +17,9 @@ A Python tool that inspects any CSV file to find data-quality problems, such as 
 ## How to run the tests
 
 In the project folder, run `python test_datacheck.py`
+
+## Dashboard
+
+DataCheck also has a web dashboard built with Streamlit. Upload a CSV file to see its quality score, duplicate rows, invalid ages and inconsistent spellings, preview the suggested fixes, and download a cleaned copy. The uploaded file is never changed.
+
+Run it with `python -m streamlit run app.py`
