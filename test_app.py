@@ -14,4 +14,8 @@ at.selectbox[0].select("products.csv").run()
 assert not at.exception
 assert at.metric[0].value == "93.3 %"
 
+at.selectbox[0].select("employees.csv").run()
+assert not at.exception
+assert at.metric[0].value == "95.5 %"
+
 print("Dashboard tests passed")
