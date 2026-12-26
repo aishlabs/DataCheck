@@ -23,3 +23,9 @@ In the project folder, run `python test_datacheck.py`
 DataCheck also has a web dashboard built with Streamlit. Upload a CSV file to see its quality score, duplicate rows, invalid ages and inconsistent spellings, preview the suggested fixes, and download a cleaned copy. The uploaded file is never changed.
 
 Run it with `python -m streamlit run app.py`
+
+## Live demo
+
+Try the dashboard here: https://datacheck-aish.streamlit.app/
+
+Please do not upload private or sensitive data. The app is public, and uploaded files are processed on Streamlit's servers. Use the sample files in the `sample_data` folder instead.

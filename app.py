@@ -10,6 +10,8 @@ from pandas_checks import (
     add_line_numbers_pd,
 )
 
+SAMPLE_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_data")
+
 
 def show_table(table):
     table = table.copy()
@@ -22,17 +24,33 @@ def show_table(table):
             "Line in file": st.column_config.TextColumn("Line", width="small"),
         },
     )
-    
+
 
 st.title("DataCheck")
-st.write("Upload a CSV file to check its quality.")
+st.write("Check a CSV file for data-quality problems, preview the fixes, and download a cleaned copy.")
 
-uploaded = st.file_uploader("Choose a CSV file", type="csv")
+source = st.radio("Where is your data?", ["Try a sample file", "Upload my own file"])
 
-if uploaded is not None:
-    df = load_dataframe(uploaded)
-    uploaded.seek(0)
-    raw = load_dataframe(uploaded, strip=False)
+data_file = None
+file_name = None
+
+if source == "Try a sample file":
+    samples = sorted(f for f in os.listdir(SAMPLE_FOLDER) if f.endswith(".csv"))
+    chosen_sample = st.selectbox("Sample file", samples)
+    data_file = os.path.join(SAMPLE_FOLDER, chosen_sample)
+    file_name = chosen_sample
+else:
+    st.caption("Please do not upload private or sensitive data. This app is public.")
+    uploaded = st.file_uploader("Choose a CSV file", type="csv")
+    if uploaded is not None:
+        data_file = uploaded
+        file_name = uploaded.name
+
+if data_file is not None:
+    df = load_dataframe(data_file)
+    if hasattr(data_file, "seek"):
+        data_file.seek(0)
+    raw = load_dataframe(data_file, strip=False)
 
     st.subheader("Your data")
     show_table(add_line_numbers_pd(df))
@@ -100,7 +118,7 @@ if uploaded is not None:
             )
 
             fixed = apply_all_fixes_pd(raw, chosen)
-            base_name = os.path.splitext(uploaded.name)[0]
+            base_name = os.path.splitext(file_name)[0]
             st.download_button(
                 "Download cleaned CSV",
                 data=fixed.to_csv(index=False).encode("utf-8"),
