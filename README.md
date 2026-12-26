@@ -16,7 +16,11 @@ A Python tool that inspects any CSV file to find data-quality problems, such as 
 
 ## How to run the tests
 
-In the project folder, run `python test_datacheck.py`
+In the project folder, run these three commands:
+
+`python test_datacheck.py`
+`python test_pandas_checks.py`
+`python test_app.py`
 
 ## Dashboard
 
@@ -68,7 +72,7 @@ It then suggests the most common spelling as the fix, previews every change with
 - `main.py`: the text menu version, written with plain Python functions
 - `pandas_checks.py`: the same checks rebuilt with Pandas
 - `app.py`: the Streamlit dashboard
-- `test_datacheck.py` and `test_pandas_checks.py`: automatic tests, where the second one checks that the Pandas versions give the same answers as the plain Python ones
+- `test_datacheck.py`, `test_pandas_checks.py` and `test_app.py`: automatic tests. The second checks that the Pandas versions give the same answers as the plain Python ones, and the third checks that the dashboard page opens and shows the right scores for the sample files.
 - `sample_data/`: sample files with deliberate problems
 - `output/`: examples of cleaned files and reports
 
