@@ -6,7 +6,9 @@ from main import (
 from pandas_checks import (
     load_dataframe, get_shape_pd, count_missing_pd, find_duplicates_pd,
     find_invalid_ages_pd, find_inconsistent_pd,quality_score_pd,
-    suggest_fixes_pd, apply_fixes_pd, preview_changes_pd, save_cleaned_pd
+    suggest_fixes_pd, apply_fixes_pd, preview_changes_pd, save_cleaned_pd,
+    suggest_all_fixes_pd, apply_all_fixes_pd, preview_all_changes_pd,
+    add_line_numbers_pd
 )
 
 path = "sample_data/students.csv"
@@ -55,5 +57,37 @@ for path, column in [("sample_data/students.csv", "city"), ("sample_data/product
     saved_headers, saved_rows = read_csv("output/test_pd.csv")
     assert saved_headers == headers
     assert len(saved_rows) == len(rows)
-    
+
+import pandas as pd
+
+raw = pd.DataFrame({"age": [" ", "5", "6"], "city": ["Mumbai", "MUMBAI", " Pune "]})
+fixed = apply_fixes_pd(raw, "city", {"mumbai": "Mumbai"})
+assert fixed["age"].tolist() == [" ", "5", "6"]
+assert fixed["city"].tolist() == ["Mumbai", "Mumbai", " Pune "]
+assert raw["city"].tolist() == ["Mumbai", "MUMBAI", " Pune "]
+
+raw = pd.DataFrame({
+    "name": ["Asha", "Asha", "asha "],
+    "age": ["1", " ", "3"],
+    "city": ["Mumbai", "Mumbai", "MUMBAI"],
+})
+stripped = raw.map(str.strip)
+all_fixes = suggest_all_fixes_pd(stripped)
+assert all_fixes == {"name": {"asha": "Asha"}, "city": {"mumbai": "Mumbai"}}
+
+fixed = apply_all_fixes_pd(raw, all_fixes)
+assert fixed["name"].tolist() == ["Asha", "Asha", "Asha"]
+assert fixed["city"].tolist() == ["Mumbai", "Mumbai", "Mumbai"]
+assert fixed["age"].tolist() == ["1", " ", "3"]
+
+assert preview_all_changes_pd(raw, all_fixes) == [[4, "name", "asha ", "Asha"], [4, "city", "MUMBAI", "Mumbai"]]
+
+table = pd.DataFrame({"a": ["x", "y", "z"]})
+numbered = add_line_numbers_pd(table)
+assert numbered.columns.tolist() == ["Line in file", "a"]
+assert numbered["Line in file"].tolist() == [2, 3, 4]
+assert numbered[numbered["a"] == "z"]["Line in file"].tolist() == [4]
+assert "Line in file" not in table.columns
+
+
 print("Pandas version matches")

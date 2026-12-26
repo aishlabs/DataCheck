@@ -2,9 +2,11 @@ import os
 import pandas as pd
 
 
-def load_dataframe(file_path):
+def load_dataframe(file_path, strip=True):
     df = pd.read_csv(file_path, dtype=str, keep_default_na=False)
-    return df.map(str.strip)
+    if strip:
+        df = df.map(str.strip)
+    return df
 
 
 def get_shape_pd(df):
@@ -52,9 +54,10 @@ def suggest_fixes_pd(df, column):
 
 def apply_fixes_pd(df, column, fixes):
     fixed = df.copy()
-    keys = fixed[column].str.lower()
+    keys = fixed[column].str.strip().str.lower()
     fixed[column] = keys.map(fixes).fillna(fixed[column])
     return fixed
+
 
 def preview_changes_pd(df, column, fixes):
     fixed = apply_fixes_pd(df, column, fixes)
@@ -71,3 +74,32 @@ def save_cleaned_pd(df, column, fixes, output_path):
     if folder != "":
         os.makedirs(folder, exist_ok=True)
     fixed.to_csv(output_path, index=False, encoding="utf-8")
+
+def suggest_all_fixes_pd(df):
+    all_fixes = {}
+    for column in df.columns:
+        fixes = suggest_fixes_pd(df, column)
+        if fixes:
+            all_fixes[column] = fixes
+    return all_fixes
+
+
+def apply_all_fixes_pd(df, all_fixes):
+    fixed = df.copy()
+    for column, fixes in all_fixes.items():
+        fixed = apply_fixes_pd(fixed, column, fixes)
+    return fixed
+
+
+def preview_all_changes_pd(df, all_fixes):
+    changes = []
+    for column, fixes in all_fixes.items():
+        for line, old, new in preview_changes_pd(df, column, fixes):
+            changes.append([line, column, old, new])
+    return changes
+
+
+def add_line_numbers_pd(table):
+    numbered = table.copy()
+    numbered.insert(0, "Line in file", numbered.index + 2)
+    return numbered
