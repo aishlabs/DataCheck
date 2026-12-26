@@ -51,3 +51,34 @@ Please do not upload private or sensitive data. The app is public, and uploaded 
 **5. Preview the fixes, then download the cleaned file**
 
 ![Suggested fixes and preview](screenshots/05-fixes-preview.png)
+
+## How it works
+
+DataCheck reads a CSV file as text, trims extra spaces, and runs these checks:
+
+- **Missing values:** counts empty cells in each column, including cells that contain only spaces.
+- **Duplicate rows:** finds rows that repeat, ignoring spaces and capital letters.
+- **Invalid ages:** flags ages that are not whole numbers or fall outside 0 to 120.
+- **Inconsistent spellings:** finds the same value written in different ways, such as Mumbai, MUMBAI and mumbai.
+
+It then suggests the most common spelling as the fix, previews every change with its line number, and saves a cleaned copy. The original file is never changed.
+
+## Project structure
+
+- `main.py`: the text menu version, written with plain Python functions
+- `pandas_checks.py`: the same checks rebuilt with Pandas
+- `app.py`: the Streamlit dashboard
+- `test_datacheck.py` and `test_pandas_checks.py`: automatic tests, where the second one checks that the Pandas versions give the same answers as the plain Python ones
+- `sample_data/`: sample files with deliberate problems
+- `output/`: examples of cleaned files and reports
+
+## What I learned
+
+I built DataCheck while learning Python, so most of what I learned came from bugs.
+
+- **Returning the right thing.** A function that builds a list should return that list, not a helper variable. I once returned a counter by mistake and my loop crashed with `'int' object is not iterable`.
+- **Small mix-ups cause big errors.** `.append()` adds an item and returns nothing, while `.index()` finds a position. Mixing them up gave me a `None` where I expected a number. A loop variable also keeps its last value after the loop ends, which put counts under the wrong column.
+- **Tests can be wrong too.** When a test failed, I learned to ask whether the code or my expected answer was wrong. I also wrote comparison tests that run my own functions and the Pandas versions on the same file, which showed that plain Pandas counted a space-only cell as a value until I trimmed the data.
+- **Test with data you did not design for.** Running DataCheck on a second file exposed assumptions in my code: the cleaned file always had the same name, and it overwrote the first one.
+- **Git needs saved files.** I once committed a README that I had not saved, so only its first line reached GitHub. Now I save, run the tests, and check `git status` before every commit.
+- **Design for someone who has never seen the code.** Someone opening the dashboard may not know Python, CSV files or data cleaning, and may have no files to try. So it opens with built-in sample files, uses plain messages like "No duplicate rows found," shows readable tables instead of raw code-like dictionaries, and gives line numbers that match the file. The goal is that anyone can open it, understand what it found, and use it without help.
