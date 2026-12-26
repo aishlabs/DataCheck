@@ -5,9 +5,9 @@ import streamlit as st
 
 from pandas_checks import (
     load_dataframe, quality_score_pd, count_missing_pd,
-    find_duplicates_pd, find_invalid_ages_pd, find_inconsistent_pd,
+    find_duplicates_pd, find_invalid_ages_pd,
     suggest_all_fixes_pd, apply_all_fixes_pd, preview_all_changes_pd,
-    add_line_numbers_pd,
+    add_line_numbers_pd, spellings_table_pd,
 )
 
 SAMPLE_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_data")
@@ -81,12 +81,12 @@ if data_file is not None:
             show_table(add_line_numbers_pd(out_of_range))
 
     st.subheader("Inconsistent spellings")
-    column = st.selectbox("Column to check", list(df.columns))
-    inconsistent = find_inconsistent_pd(df, column)
-    if not inconsistent:
-        st.success("No inconsistent spellings found in this column.")
+    spellings = spellings_table_pd(df)
+    if len(spellings) == 0:
+        st.success("No inconsistent spellings found.")
     else:
-        st.write(inconsistent)
+        st.write("The same value is written in more than one way:")
+        st.dataframe(spellings, hide_index=True)
 
     st.subheader("Suggested fixes")
     all_fixes = suggest_all_fixes_pd(df)
@@ -94,23 +94,14 @@ if data_file is not None:
     if not all_fixes:
         st.info("No fixes needed in any column.")
     else:
-        fix_all = st.checkbox("Fix all columns at once", value=True)
-        if fix_all:
-            chosen = all_fixes
-        elif column in all_fixes:
-            chosen = {column: all_fixes[column]}
-        else:
-            chosen = {}
+        columns_to_fix = st.multiselect(
+            "Columns to fix", list(all_fixes), default=list(all_fixes)
+        )
+        chosen = {name: all_fixes[name] for name in columns_to_fix}
 
         if not chosen:
-            others = ", ".join(all_fixes)
-            st.info(
-                f"No fixes needed for '{column}'. "
-                f"Other columns with fixes: {others}. Tick the box above to include them."
-            )
+            st.info("Select at least one column to see the preview.")
         else:
-            st.write(chosen)
-
             changes = preview_all_changes_pd(raw, chosen)
             st.write(f"Preview: {len(changes)} cells would change.")
             show_table(

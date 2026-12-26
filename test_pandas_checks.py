@@ -8,7 +8,7 @@ from pandas_checks import (
     find_invalid_ages_pd, find_inconsistent_pd,quality_score_pd,
     suggest_fixes_pd, apply_fixes_pd, preview_changes_pd, save_cleaned_pd,
     suggest_all_fixes_pd, apply_all_fixes_pd, preview_all_changes_pd,
-    add_line_numbers_pd
+    add_line_numbers_pd, spellings_table_pd
 )
 
 path = "sample_data/students.csv"
@@ -89,5 +89,9 @@ assert numbered["Line in file"].tolist() == [2, 3, 4]
 assert numbered[numbered["a"] == "z"]["Line in file"].tolist() == [4]
 assert "Line in file" not in table.columns
 
+table = spellings_table_pd(pd.DataFrame({"name": ["Asha", "asha"], "city": ["Pune", "Pune"]}))
+assert table["Column"].tolist() == ["name"]
+assert table["Spellings found"].tolist() == ["Asha, asha"]
+assert len(spellings_table_pd(pd.DataFrame({"a": ["x", "y"]}))) == 0
 
 print("Pandas version matches")

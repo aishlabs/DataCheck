@@ -103,3 +103,14 @@ def add_line_numbers_pd(table):
     numbered = table.copy()
     numbered.insert(0, "Line in file", numbered.index + 2)
     return numbered
+
+
+def spellings_table_pd(df):
+    rows = []
+    for column in df.columns:
+        values = df[column]
+        for key, group in values.groupby(values.str.lower()):
+            spellings = list(group.unique())
+            if len(spellings) > 1:
+                rows.append([column, ", ".join(spellings)])
+    return pd.DataFrame(rows, columns=["Column", "Spellings found"])

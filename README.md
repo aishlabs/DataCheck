@@ -29,3 +29,25 @@ Run it with `python -m streamlit run app.py`
 Try the dashboard here: https://datacheck-aish.streamlit.app/
 
 Please do not upload private or sensitive data. The app is public, and uploaded files are processed on Streamlit's servers. Use the sample files in the `sample_data` folder instead.
+
+## Screenshots
+
+**1. Choose a sample file or upload your own**
+
+![Choosing a sample file](screenshots/01-choose-sample.png)
+
+**2. See the quality score and missing values**
+
+![Quality score and missing values chart](screenshots/02-quality-score.png)
+
+**3. Problems found, with line numbers that match the file**
+
+![Duplicates and invalid ages](screenshots/03-problems-found.png)
+
+**4. Spot the same value written in different ways**
+
+![Inconsistent spellings](screenshots/04-inconsistent-spellings.png)
+
+**5. Preview the fixes, then download the cleaned file**
+
+![Suggested fixes and preview](screenshots/05-fixes-preview.png)
