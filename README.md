@@ -86,3 +86,7 @@ I built DataCheck while learning Python, so most of what I learned came from bug
 - **Test with data you did not design for.** Running DataCheck on a second file exposed assumptions in my code: the cleaned file always had the same name, and it overwrote the first one.
 - **Git needs saved files.** I once committed a README that I had not saved, so only its first line reached GitHub. Now I save, run the tests, and check `git status` before every commit.
 - **Design for someone who has never seen the code.** Someone opening the dashboard may not know Python, CSV files or data cleaning, and may have no files to try. So it opens with built-in sample files, uses plain messages like "No duplicate rows found," shows readable tables instead of raw code-like dictionaries, and gives line numbers that match the file. The goal is that anyone can open it, understand what it found, and use it without help.
+
+## License
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
