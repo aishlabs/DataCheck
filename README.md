@@ -2,7 +2,7 @@
 
 A Python tool that inspects any CSV file to find data-quality problems, such as missing values, duplicate rows, invalid ages and inconsistent spellings. It previews suggested fixes and saves a cleaned copy to a new file without changing the original.
 
-**Status:** work in progress
+**Status:** Version 1.0, working and live
 
 ## How to run
 
