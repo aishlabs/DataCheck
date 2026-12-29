@@ -10,6 +10,8 @@ from pandas_checks import (
     add_line_numbers_pd, spellings_table_pd,
 )
 
+st.set_page_config(page_title="DataCheck", page_icon="✅")
+
 SAMPLE_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_data")
 
 
